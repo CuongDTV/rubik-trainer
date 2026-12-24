@@ -1,0 +1,103 @@
+{
+ "l3e": [],
+ "l4e": [],
+ "skc": [],
+ "skx": [
+  {
+   "algs": [
+    "L R B' R' B U L' R'"
+   ],
+   "len": 8
+  },
+  {
+   "algs": [
+    "B R' B L U' B L' R'"
+   ],
+   "len": 8
+  },
+  {
+   "algs": [
+    "B' U B' U R B' L R'"
+   ],
+   "len": 8
+  },
+  {
+   "algs": [
+    "U' L' B' L R B L R'"
+   ],
+   "len": 8
+  },
+  {
+   "algs": [
+    "U' R U B' U' B L R'"
+   ],
+   "len": 8
+  },
+  {
+   "algs": [
+    "U R U L U' L' U' R'"
+   ],
+   "len": 8
+  },
+  {
+   "algs": [
+    "U R L' B' U B U' R'"
+   ],
+   "len": 8
+  },
+  {
+   "algs": [
+    "R' L B R B' L' R' L' R'"
+   ],
+   "len": 9
+  },
+  {
+   "algs": [
+    "R' L U' B' R B R' L' R'"
+   ],
+   "len": 9
+  },
+  {
+   "algs": [
+    "R U B L' B' L R L' R"
+   ],
+   "len": 9
+  },
+  {
+   "algs": [
+    "B L U' R U L' B' R L' R'"
+   ],
+   "len": 10
+  },
+  {
+   "algs": [
+    "U L' B' R L U' R B L' R'"
+   ],
+   "len": 10
+  },
+  {
+   "algs": [
+    "B L U' R' U L' B' R L R'"
+   ],
+   "len": 10
+  },
+  {
+   "algs": [
+    "U' L' B R' L U R B' L R'"
+   ],
+   "len": 10
+  },
+  {
+   "algs": [
+    "L B L R' U R' L' B' L R'"
+   ],
+   "len": 10
+  },
+  {
+   "algs": [
+    "B R' B L R B' R B' U' R'"
+   ],
+   "len": 10
+  }
+ ]
+}

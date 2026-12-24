@@ -1,0 +1,30 @@
+// F2L lookahead: giải 4 cặp (metronome) + bài theo dõi cặp tiếp theo
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1100, height: 1300 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + process.cwd() + '/dist/index.html#lib'); await p.waitForTimeout(400);
+  await p.click('nav >> text=Luyện công thức'); await p.waitForTimeout(500);
+  await p.click('.tab:has-text("F2L lookahead")'); await p.waitForTimeout(500);
+  await p.waitForFunction(() => { const e = document.querySelector('.lookahead .scramble'); return e && !e.classList.contains('loading'); }, null, { timeout: 60000 });
+  console.log('scr', await p.textContent('.lookahead .scramble'));
+  await p.keyboard.down('Space'); await p.waitForTimeout(600); await p.keyboard.up('Space'); await p.waitForTimeout(800);
+  await p.keyboard.down('Space'); await p.keyboard.up('Space'); await p.waitForTimeout(500);
+  console.log(await p.textContent('.lookahead .res-head'));
+  console.log((await p.$$eval('.lookahead .sol-row', els => els.map(e => e.innerText.replace(/\s+/g, ' ')))).join('\n'));
+  await p.screenshot({ path: 'shots/la-solve.png', fullPage: true });
+  await p.click('button:has-text("Theo dõi cặp tiếp theo")');
+  await p.waitForSelector('button:has-text("Xem giải cặp 1")', { timeout: 60000 });
+  console.log(await p.textContent('.la-info'));
+  await p.click('button:has-text("Xem giải cặp 1")');
+  await p.waitForSelector('.la-grid', { timeout: 30000 });
+  await p.screenshot({ path: 'shots/la-track-q.png' });
+  await p.locator('.la-grid >> nth=0').locator('button >> nth=0').click();
+  await p.locator('.la-grid >> nth=1').locator('button >> nth=0').click();
+  await p.waitForTimeout(300);
+  console.log(await p.textContent('.la-ask'));
+  await p.screenshot({ path: 'shots/la-track.png' });
+  console.log(errs.length ? errs : 'no errors');
+  await b.close();
+})();

@@ -1,0 +1,22 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1280, height: 860 } });
+  const errs = [];
+  p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
+  const url = 'file://' + process.cwd() + '/dist/index.html';
+  await p.goto(url + '#train'); await p.waitForTimeout(500);
+  await p.click('.tab:has-text("PLL")'); await p.waitForTimeout(5000);
+  await p.keyboard.down('Space'); await p.waitForTimeout(500); await p.keyboard.up('Space');
+  await p.waitForTimeout(1000); await p.keyboard.press('Space'); await p.waitForTimeout(300);
+  await p.screenshot({ path: 'shots/train2.png' });
+  await p.goto(url + '#recog'); await p.waitForTimeout(500);
+  await p.click('.tab:has-text("OLL")'); await p.waitForTimeout(500);
+  await p.click('.thumb-btn >> nth=0'); await p.waitForTimeout(300);
+  await p.screenshot({ path: 'shots/recog-oll.png' });
+  const m = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await m.goto(url + '#train'); await m.waitForTimeout(4000);
+  await m.screenshot({ path: 'shots/m-train.png' });
+  console.log(errs.join('\n') || 'no errors');
+  await b.close();
+})();

@@ -1,0 +1,43 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader','--enable-unsafe-swiftshader'] });
+  const p = await b.newPage({ viewport: { width: 1280, height: 860 } });
+  const errs = [];
+  p.on('console', m => { if (m.type() === 'error' || m.type()==='warning') errs.push(m.type()+': '+m.text()); });
+  p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
+  const url = 'file://' + process.cwd() + '/dist/index.html';
+  await p.goto(url + '#lib'); await p.waitForTimeout(800);
+  await p.screenshot({ path: 'shots/lib-oll.png', fullPage: false });
+  await p.click('text=PLL'); await p.waitForTimeout(300);
+  await p.screenshot({ path: 'shots/lib-pll.png' });
+  await p.click('.tab:has-text("F2L")'); await p.waitForTimeout(300);
+  await p.screenshot({ path: 'shots/lib-f2l.png' });
+  // open a case
+  await p.click('.card >> nth=4'); await p.waitForTimeout(1000);
+  await p.click('button:has-text("Chạy")'); await p.waitForTimeout(2500);
+  await p.screenshot({ path: 'shots/case.png' });
+  await p.keyboard.press('Escape');
+  await p.goto(url + '#train'); await p.waitForTimeout(6000);
+  console.log('scramble:', await p.textContent('.scramble'));
+  await p.keyboard.down('Space'); await p.waitForTimeout(500); await p.keyboard.up('Space');
+  await p.waitForTimeout(1200); await p.keyboard.press('Space'); await p.waitForTimeout(300);
+  await p.screenshot({ path: 'shots/train.png' });
+  await p.keyboard.press('3'); await p.waitForTimeout(1500);
+  console.log('scramble2:', await p.textContent('.scramble'));
+  await p.goto(url + '#recog'); await p.waitForTimeout(800);
+  await p.click('.btn.ans >> nth=3'); await p.waitForTimeout(300);
+  await p.screenshot({ path: 'shots/recog.png' });
+  await p.goto(url + '#timer'); await p.waitForTimeout(2000);
+  console.log('timer scramble:', await p.textContent('.scramble'));
+  await p.screenshot({ path: 'shots/timer.png' });
+  // mobile
+  const m = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  m.on('pageerror', e => errs.push('M PAGEERR ' + e.message));
+  await m.goto(url + '#recog'); await m.waitForTimeout(800);
+  await m.screenshot({ path: 'shots/m-recog.png', fullPage: true });
+  await m.goto(url + '#lib'); await m.waitForTimeout(500);
+  await m.tap('.card >> nth=0'); await m.waitForTimeout(1000);
+  await m.screenshot({ path: 'shots/m-case.png' });
+  console.log(errs.join('\n') || 'no errors');
+  await b.close();
+})();

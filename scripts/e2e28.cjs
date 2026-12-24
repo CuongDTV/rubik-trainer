@@ -1,0 +1,30 @@
+// Lời giải tối ưu cả khối từ 6 ảnh thật: phương án, đổi chế độ, xem phương án khác
+const { chromium } = require('playwright');
+(async () => {
+  const D = process.env.FACES, EXT = process.env.EXT || '.jpg';
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1100, height: 1400 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + process.cwd() + '/dist/index.html#scan'); await p.waitForTimeout(600);
+  await p.setInputFiles('.scan-cam input[multiple]', ['F', 'R', 'B', 'L', 'U', 'D'].map(f => D + '/' + f + EXT));
+  await p.waitForFunction(() => /Đã tự nhận/.test(document.querySelector('.scan-msg')?.textContent || ''), null, { timeout: 20000 });
+  let t = Date.now();
+  await p.click('button:has-text("Phân tích")');
+  await p.waitForSelector('.scan-step, .scan-result .bad', { timeout: 30000 });
+  console.log('ms', Date.now() - t);
+  console.log(await p.textContent('.res-head'));
+  console.log((await p.$$eval('.scan-step', els => els.map(e => e.innerText.replace(/\s+/g, ' ')))).join('\n'));
+  await p.click('.scan-alts summary');
+  console.log((await p.$$eval('.scan-alt', els => els.map(e => e.innerText.replace(/\s+/g, ' ')))).join('\n'));
+  await p.screenshot({ path: 'shots/opt-a.png', fullPage: true });
+  t = Date.now();
+  await p.click('button:has-text("Ít nước nhất")');
+  await p.waitForSelector('.res-head', { timeout: 30000 });
+  console.log('moves mode ms', Date.now() - t, await p.textContent('.res-head'));
+  await p.locator('.scan-alt >> nth=1').click().catch(() => p.click('.scan-alts summary').then(() => p.locator('.scan-alt >> nth=1').click()));
+  console.log('alt2', await p.textContent('.res-head'));
+  await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(500);
+  await p.screenshot({ path: 'shots/opt-phone.png', fullPage: false });
+  console.log(errs.length ? errs : 'no errors');
+  await b.close();
+})();

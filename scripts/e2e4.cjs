@@ -1,0 +1,21 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1280, height: 860 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const url = 'file://' + process.cwd() + '/dist/index.html';
+  await p.goto(url + '#timer'); await p.waitForTimeout(2500);
+  await p.keyboard.down('Space'); await p.waitForTimeout(100); await p.keyboard.up('Space');
+  await p.waitForTimeout(8500);
+  await p.screenshot({ path: 'shots/insp.png' });
+  await p.keyboard.down('Space'); await p.waitForTimeout(500); await p.keyboard.up('Space');
+  await p.waitForTimeout(1000); await p.keyboard.press('a'); await p.waitForTimeout(300);
+  console.log('after solve:', await p.textContent('.timer-display'), await p.textContent('.solve-row b'));
+  await p.goto(url + '#lib'); await p.waitForTimeout(500);
+  await p.click('.tab:has-text("PLL")'); await p.waitForTimeout(300);
+  await p.screenshot({ path: 'shots/lib-pll-ft.png' });
+  await p.click('.card >> nth=5'); await p.waitForTimeout(1000);
+  await p.click('button:has-text("▶|")'); await p.click('button:has-text("▶|")'); await p.waitForTimeout(800);
+  await p.screenshot({ path: 'shots/case-ft.png' });
+  console.log(errs.join('\n') || 'no errors'); await b.close();
+})();

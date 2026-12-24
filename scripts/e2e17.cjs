@@ -1,0 +1,27 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1100, height: 1000 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const url = 'file://' + process.cwd() + '/dist/index.html';
+  await p.goto(url + '#lib'); await p.waitForTimeout(400);
+  await p.click('nav >> text=Luyện công thức'); await p.waitForTimeout(500);
+  await p.click('.tab:has-text("Cross")'); await p.waitForTimeout(500);
+  await p.selectOption('.cross-opts select', process.env.LEN || '8'); 
+  const t0 = Date.now();
+  await p.waitForFunction(() => !document.querySelector('.scramble.loading'), null, { timeout: 30000 });
+  console.log('scramble ms', Date.now() - t0);
+  await p.screenshot({ path: 'shots/cross-a.png' });
+  await p.click('button:has-text("Xem lời giải")'); await p.waitForTimeout(5000);
+  await p.fill('input.num', '9'); await p.click('button:has-text("So")'); await p.waitForTimeout(300);
+  await p.screenshot({ path: 'shots/cross-b.png' });
+  console.log(await p.locator('.res-head').first().innerText());
+  await p.click('nav >> text=Nhận diện'); await p.waitForTimeout(800);
+  await p.click('summary'); await p.waitForTimeout(300);
+  await p.click('.ans >> nth=3'); await p.waitForTimeout(500);
+  await p.screenshot({ path: 'shots/recog-tips.png', fullPage: true });
+  await p.click('.tab:has-text("OLL")'); await p.waitForTimeout(500);
+  await p.click('.ans >> nth=0'); await p.waitForTimeout(500);
+  await p.screenshot({ path: 'shots/recog-tips-oll.png' });
+  console.log(errs.join('\n') || 'no errors'); await b.close();
+})();

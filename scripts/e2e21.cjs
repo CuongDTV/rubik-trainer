@@ -1,0 +1,23 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1100, height: 1000 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + process.cwd() + '/dist/index.html#recog'); await p.waitForTimeout(800);
+  await p.click('button:has-text("Gợi ý")'); await p.waitForTimeout(300);
+  await p.screenshot({ path: 'shots/vis-hint.png', clip: { x: 0, y: 420, width: 1100, height: 420 } });
+  await p.click('.ans[data-id="pll-T"]'); await p.waitForTimeout(400);
+  await p.screenshot({ path: 'shots/vis-fb.png', clip: { x: 0, y: 420, width: 1100, height: 580 } });
+  await p.click('summary:has-text("Mẹo nhận diện")'); await p.waitForTimeout(300);
+  const d = await p.locator('.tips-panel').boundingBox();
+  await p.screenshot({ path: 'shots/vis-panel.png', fullPage: true, clip: { x: 0, y: d.y, width: 1100, height: Math.min(900, d.height) } });
+  await p.click('.tab:has-text("OLL")'); await p.waitForTimeout(500);
+  await p.click('.ans >> nth=5'); await p.waitForTimeout(400);
+  await p.click('summary:has-text("Mẹo nhận diện")'); await p.waitForTimeout(300);
+  await p.screenshot({ path: 'shots/vis-oll.png', fullPage: true });
+  await p.goto('file://' + process.cwd() + '/dist/index.html#lib'); await p.waitForTimeout(500);
+  await p.click('.tab:has-text("PLL")'); await p.waitForTimeout(300);
+  await p.click('.card >> nth=0'); await p.waitForTimeout(800);
+  await p.screenshot({ path: 'shots/vis-modal.png', clip: { x: 0, y: 0, width: 1100, height: 330 } });
+  console.log(errs.join('\n') || 'no errors'); await b.close();
+})();
