@@ -351,3 +351,5 @@ details.more summary { cursor: pointer; padding: 4px 0; color: var(--muted, #9aa
 .la-info { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .la-ask { display: flex; flex-direction: column; gap: 8px; }
 .la-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+/* app ngoài màn hình chính iPhone: chừa chỗ cho thanh trạng thái (giờ, pin) */
+@media (display-mode: standalone) { body { padding-top: env(safe-area-inset-top, 0px); } .modal-back { padding-top: env(safe-area-inset-top, 0px); } }
