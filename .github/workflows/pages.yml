@@ -19,7 +19,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: npm run build
-      - run: python3 scripts/make-pwa.py site
+      - run: node scripts/make-pwa.mjs site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
