@@ -2,6 +2,7 @@ import { setSpaceBg } from './ui/spaceBg';
 import './style.css';
 import { h, clear, toast } from './ui/dom';
 import { initSync, onSyncStatus, setOnRemoteChange, SyncStatus } from './sync';
+import { initCloud } from './cloud';
 import { libraryView } from './ui/library';
 import { trainerView } from './ui/trainer';
 import { recogView } from './ui/recog';
@@ -69,5 +70,6 @@ setOnRemoteChange(() => {
   else if (current() === 'timer') window.dispatchEvent(new Event('remote-data'));
   else toast('Đã nhận dữ liệu mới từ thiết bị khác');
 });
-initSync();
+if ((window as any).claude?.use) initSync(); // bản trong claude.ai dùng kho riêng của artifact
+else initCloud();
 setSpaceBg(data.settings.spaceBg);

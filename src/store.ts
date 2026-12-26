@@ -57,7 +57,7 @@ export interface Data {
   selections: Record<string, string[]>; // ca được chọn để luyện theo bước
 }
 
-const KEY = 'rubik-trainer-v1';
+export const DATA_KEY = 'rubik-trainer-v1';
 
 const DEFAULT: Data = {
   version: 1,
@@ -96,7 +96,7 @@ export function solvesOf(pid: string): Solve[] {
 
 function load(): Data {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(DATA_KEY);
     if (raw) {
       return normalizeData(JSON.parse(raw));
     }
@@ -113,13 +113,28 @@ export const saveHooks: (() => void)[] = [];
 export function save() {
   saveHooks.forEach((f) => f());
   clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(data));
-    } catch {
-      /* bộ nhớ không khả dụng */
-    }
-  }, 100);
+  saveTimer = window.setTimeout(saveNow, 100);
+}
+export function saveNow() {
+  clearTimeout(saveTimer);
+  try {
+    localStorage.setItem(DATA_KEY, JSON.stringify(data));
+  } catch {
+    /* bộ nhớ không khả dụng */
+  }
+}
+// Nhận dữ liệu do tab khác của app vừa lưu. Trả về true nếu có thay đổi.
+export function adoptStored(raw: string): boolean {
+  if (raw === JSON.stringify(data)) return false;
+  try {
+    const { puzzle } = data.settings;
+    Object.assign(data, normalizeData(JSON.parse(raw)));
+    data.settings.puzzle = puzzle;
+    clearTimeout(saveTimer);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function exportJSON(): string {
@@ -197,7 +212,7 @@ export function setStatus(id: string, s: Status) {
 
 // ===== Ôn tập ngắt quãng (Leitner) =====
 const MIN = 60_000;
-const INTERVALS = [0, 10 * MIN, 24 * 60 * MIN, 3 * 24 * 60 * MIN, 7 * 24 * 60 * MIN, 21 * 24 * 60 * MIN];
+export const REVIEW_INTERVALS = [0, 10 * MIN, 24 * 60 * MIN, 3 * 24 * 60 * MIN, 7 * 24 * 60 * MIN, 21 * 24 * 60 * MIN];
 
 export type Grade = 'again' | 'hard' | 'good';
 export function grade(id: string, g: Grade, ms?: number) {
@@ -213,7 +228,7 @@ export function grade(id: string, g: Grade, ms?: number) {
   } else if (g === 'good') p.box = Math.min(5, p.box + 1);
   if (p.status === 'new') p.status = 'learning';
   if (p.box >= 4 && p.status === 'learning') p.status = 'known';
-  p.due = Date.now() + INTERVALS[p.box];
+  p.due = Date.now() + REVIEW_INTERVALS[p.box];
   save();
 }
 
