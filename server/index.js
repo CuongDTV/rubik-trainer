@@ -1,4 +1,4 @@
-// Máy chủ đồng bộ cho một người dùng.
+// Máy chủ đồng bộ cho một người dùng. Các file của app do Cloudflare trả thẳng (assets), không qua đây.
 //   POST /claim           máy đầu tiên đăng ký mã; sau đó mọi mã khác bị từ chối
 //   GET  /data?v=&dev=    { v, push, doc? }  (doc chỉ có khi khác phiên bản v)
 //   PUT  /data?v=&dev=&push=   ghi nếu phiên bản hiện tại đúng là v, nếu không trả 409
@@ -27,9 +27,6 @@ export default {
   async fetch(req, env) {
     const { pathname } = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-    if (pathname === '/')
-      return new Response('Máy chủ đồng bộ Rubik Trainer đang chạy.\nChép địa chỉ trang này, mở app Rubik, vào Cài đặt, dán vào mục "Đồng bộ giữa các máy".\n',
-        { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     if (pathname !== '/claim' && pathname !== '/data') return json({ error: 'not-found' }, 404);
     const code = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
     if (code.length < 20 || code.length > 100) return json({ error: 'bad-code' }, 401);

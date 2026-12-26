@@ -16,18 +16,25 @@ function importData(text: string): string {
   return 'Đã gộp dữ liệu nhập vào dữ liệu đang có';
 }
 
+// App đã chuyển sang Cloudflare; bản GitHub Pages còn giữ để lấy dữ liệu cũ
+const NEW_HOME = 'rubik-trainer.vietcuong-tin.workers.dev';
+const onOldHome = location.hostname.endsWith('.github.io');
+const onServer = location.hostname.endsWith('.workers.dev');
+
 function cloudSection(rerender: () => void): HTMLElement {
   const box = h('div', { class: 'cloud-sync' }, h('h3', {}, 'Đồng bộ giữa các máy'));
+  if (onOldHome) box.append(h('p', {}, 'App đã chuyển sang ', h('a', { href: `https://${NEW_HOME}/`, target: '_blank', rel: 'noopener' }, NEW_HOME),
+    cloudOn() ? '. Chép mã dưới đây, mở địa chỉ mới, dán mã vào mục này là có lại dữ liệu.' : '. Bật đồng bộ ở đây trước, rồi dán mã đồng bộ vào app ở địa chỉ mới để mang dữ liệu sang.'));
   if (!cloudOn()) {
-    const inp = h('input', { type: 'text', class: 'cloud-in', placeholder: 'rubik-trainer.….workers.dev', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Địa chỉ Cloudflare hoặc mã đồng bộ' });
+    const inp = h('input', { type: 'text', class: 'cloud-in', placeholder: 'Mã đồng bộ', value: onServer ? '' : NEW_HOME, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Địa chỉ Cloudflare hoặc mã đồng bộ' });
     const msg = h('p', { class: 'small bad' });
     const btn = h('button', { class: 'btn primary', onclick: async () => {
       btn.disabled = true; msg.textContent = '';
-      try { await connect(inp.value); toast('Đã bật đồng bộ'); rerender(); } catch (e) { msg.textContent = (e as Error).message; }
+      try { await connect(inp.value.trim() || location.host); toast('Đã bật đồng bộ'); rerender(); } catch (e) { msg.textContent = (e as Error).message; }
       btn.disabled = false;
     } }, 'Bật đồng bộ');
     box.append(
-      h('p', { class: 'muted small' }, 'Máy đầu tiên: dán địa chỉ máy chủ Cloudflare. Máy thứ hai: dán mã đồng bộ chép từ máy đầu tiên. Dữ liệu đang có ở hai máy sẽ được gộp lại.'),
+      h('p', { class: 'muted small' }, (onServer ? 'Máy đầu tiên: để trống ô này. ' : 'Máy đầu tiên: giữ nguyên địa chỉ trong ô. ') + 'Máy thứ hai: dán mã đồng bộ chép từ máy đầu tiên. Dữ liệu đang có ở hai máy sẽ được gộp lại.'),
       h('div', { class: 'row' }, inp, btn), msg);
     return box;
   }

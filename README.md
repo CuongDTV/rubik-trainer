@@ -20,12 +20,12 @@ npm run verify   # kiểm tra mọi công thức bằng mô phỏng
 ```
 Cấu trúc: `src/cube` (mô hình cube, vẽ 2D/3D), `src/data` (Phương pháp → Bước → Ca; thêm Roux = thêm 1 file dữ liệu như `cfop.ts`), `src/ui` (các màn hình), `src/store.ts` (lưu trữ, ôn tập ngắt quãng).
 
-## Đồng bộ giữa các máy (Cloudflare)
-App chạy ở GitHub Pages; `server/index.js` là máy chủ đồng bộ chạy trên tài khoản Cloudflare của bạn (Workers + Durable Object, gói miễn phí).
-1. Cloudflare → Workers & Pages → Create application → GitHub → chọn repo này → giữ các ô có sẵn → Save and Deploy. Mỗi lần đẩy lên `main` Cloudflare tự cập nhật.
-2. Máy đầu tiên: app → Cài đặt → Đồng bộ giữa các máy → dán địa chỉ `….workers.dev`.
-3. Máy khác: dán mã đồng bộ chép từ máy đầu tiên.
+## Chạy trên Cloudflare, đồng bộ giữa các máy
+App và máy chủ đồng bộ (`server/index.js`, Workers + Durable Object, gói miễn phí) chạy chung tại https://rubik-trainer.vietcuong-tin.workers.dev/. Mỗi lần đẩy lên `main`, Cloudflare tự build (`npm run build:site`) và cập nhật. Bản GitHub Pages là địa chỉ cũ.
+
+Bật đồng bộ: app → Cài đặt → Đồng bộ giữa các máy → "Bật đồng bộ" ở máy đầu tiên, rồi dán mã đồng bộ của máy đó vào máy khác.
 
 Máy chủ chỉ nhận một mã. Mất hết mã thì đổi `SPACE` trong `wrangler.jsonc` rồi bật lại từ đầu.
 Cách gộp dữ liệu nằm ở `src/merge.ts`, luồng đồng bộ ở `src/cloud.ts`.
-Kiểm tra: `npx vite-node scripts/t29.ts`; `npm run build && npx wrangler dev --port 8787` rồi `node scripts/e2e34.cjs`.
+Đổi icon: thay `assets/icon.png` rồi chạy `python3 scripts/make-icons.py`.
+Kiểm tra: `npx vite-node scripts/t29.ts`; `npx wrangler dev --port 8787` rồi `node scripts/e2e34.cjs` và `node scripts/e2e35.cjs`.

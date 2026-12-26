@@ -22,10 +22,10 @@ const assert = require('node:assert/strict');
 
   const pc = await device({ version: 1, algs: { pc1: ['R U'] }, solvesBy: { 333: [sv(1)] } });
   const ip = await device({ version: 1, algs: { ip1: ['L'] }, solvesBy: { 333: [sv(2)] } });
-  await join(pc, 'http://localhost:8787');
+  await join(pc, (process.env.SYNC || 'http://localhost:8787'));
   await pc.waitForSelector('button:has-text("Chép mã")');
   const code = await pc.inputValue('.cloud-in');
-  await join(ip, 'http://localhost:8787'); await ip.waitForSelector('.cloud-sync .bad:not(:empty)');
+  await join(ip, (process.env.SYNC || 'http://localhost:8787')); await ip.waitForSelector('.cloud-sync .bad:not(:empty)');
   console.log('máy 2 không có mã:', await ip.textContent('.cloud-sync .bad'));
   await join(ip, code); await ip.waitForSelector('button:has-text("Chép mã")');
   await sync(pc);
