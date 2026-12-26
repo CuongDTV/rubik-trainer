@@ -50,7 +50,7 @@ const assert = require('node:assert/strict');
   await ip.route('**/data*', async (r) => { if (r.request().method() === 'PUT') { await r.fetch(); await r.abort(); } else await r.continue(); });
   await sync(ip); await ip.unroute('**/data*');
   await edit(ip, (d) => { d.progress.ip1.reps = 4; d.progress.ip1.times = [5, 6]; });
-  await ip.reload(); await ip.waitForTimeout(1500); await sync(pc);
+  await ip.reload(); await ip.waitForSelector('button:has-text("Chép mã")', { timeout: 3000 }); await ip.waitForTimeout(1500); await sync(pc);
   for (const p of [pc, ip]) { const g = (await get(p)).progress.ip1; assert.deepEqual([g.reps, g.times], [4, [5, 6]]); }
   console.log('mất phản hồi ok');
 

@@ -17,11 +17,11 @@ interface State {
   base: SyncDoc | null;
   pending?: { id: string; doc: SyncDoc }; // bản đang gửi, chưa biết máy chủ đã nhận chưa
 }
-let st: State | null = null;
 let lastOk = 0;
 let lastError = '';
 
 const read = (): State | null => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+let st: State | null = read(); // đọc ngay khi nạp, trước lần vẽ màn hình đầu tiên
 const persist = () => localStorage.setItem(KEY, JSON.stringify(st)); // lỗi (đầy bộ nhớ) thì dừng lượt đồng bộ
 const randomId = (bytes: number) => {
   const abc = 'abcdefghijkmnpqrstuvwxyz23456789';
@@ -165,7 +165,6 @@ export function disconnect() {
 }
 
 export function initCloud() {
-  st = read();
   saveHooks.push(() => { if (st) schedule(); });
   document.addEventListener('visibilitychange', () => { if (st) syncNow(); }); // ẩn app: gửi nốt; mở lại: lấy bản mới
   window.addEventListener('online', () => syncNow());
