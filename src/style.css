@@ -354,3 +354,7 @@ details.more summary { cursor: pointer; padding: 4px 0; color: var(--muted, #9aa
 /* app ngoài màn hình chính iPhone: chừa chỗ cho thanh trạng thái (giờ, pin) */
 /* iOS làm mờ một dải ~40px ngay dưới thanh trạng thái, nên chừa trống thêm dải đó */
 @media (display-mode: standalone) { body { padding-top: calc(env(safe-area-inset-top, 0px) + 44px); } .modal-back { padding-top: calc(env(safe-area-inset-top, 0px) + 44px); } }
+
+/* Đồng bộ */
+.cloud-in { flex: 1; min-width: 0; font-family: ui-monospace, monospace; }
+.cloud-sync .bad { color: var(--bad); }

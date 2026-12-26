@@ -6,8 +6,13 @@ import { data, saveHooks, Solve } from './store';
 export type SyncStatus = 'off' | 'connecting' | 'ok' | 'saving' | 'offline' | 'error';
 let status: SyncStatus = 'off';
 const listeners: ((s: SyncStatus) => void)[] = [];
-export const onSyncStatus = (f: (s: SyncStatus) => void) => { listeners.push(f); f(status); };
+export const onSyncStatus = (f: (s: SyncStatus) => void) => {
+  listeners.push(f);
+  f(status);
+  return () => { const i = listeners.indexOf(f); if (i >= 0) listeners.splice(i, 1); };
+};
 const setStatus = (s: SyncStatus) => { status = s; listeners.forEach((f) => f(s)); };
+export { setStatus as setSyncStatus };
 export let onRemoteChange: (parts: string[]) => void = () => {};
 export const setOnRemoteChange = (f: (parts: string[]) => void) => { onRemoteChange = f; };
 
