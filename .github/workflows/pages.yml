@@ -19,7 +19,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: npm run build
-      - run: pip install pillow && python3 scripts/make-pwa.py site
+      - run: python3 scripts/make-pwa.py site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
