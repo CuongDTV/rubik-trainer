@@ -1,25 +1,22 @@
 # Tạo bản web app cài lên điện thoại (PWA) từ dist/index.html: manifest, icon, service worker (chạy offline).
 # Chạy: npm run build && python3 scripts/make-pwa.py <thư mục ra>
 import sys, os, json, re, hashlib
-from PIL import Image, ImageDraw
+from PIL import Image
 out = sys.argv[1] if len(sys.argv) > 1 else 'pwa'
 os.makedirs(out, exist_ok=True)
 html = open('dist/index.html', encoding='utf-8').read()
-# icon: mặt cube 3x3
+# icon: thu nhỏ từ assets/icon.png (vuông, nền đặc vì iOS không nhận nền trong suốt)
+src = Image.open('assets/icon.png').convert('RGB')
 def icon(n, pad_ratio=0.0):
-    im = Image.new('RGB', (n, n), '#12141a'); d = ImageDraw.Draw(im)
-    pad = int(n * (0.12 + pad_ratio)); s = (n - 2 * pad) / 3; g = max(2, int(s * 0.08))
-    cols = ['#ffd500', '#e8112d', '#1d5fe0', '#14a33a', '#ffd500', '#ff8a00', '#ffffff', '#1d5fe0', '#ffd500']
-    for i, c in enumerate(cols):
-        x, y = pad + (i % 3) * s, pad + (i // 3) * s
-        d.rounded_rectangle([x + g, y + g, x + s - g, y + s - g], radius=int(s * 0.18), fill=c)
+    im = Image.new('RGB', (n, n), src.getpixel((0, 0)))
+    s = round(n * (1 - 2 * pad_ratio)); im.paste(src.resize((s, s), Image.LANCZOS), ((n - s) // 2, (n - s) // 2))
     return im
 icon(180).save(f'{out}/apple-touch-icon.png'); icon(192).save(f'{out}/icon-192.png'); icon(512).save(f'{out}/icon-512.png'); icon(512, 0.08).save(f'{out}/icon-maskable.png')
 json.dump({'name': 'Rubik Trainer', 'short_name': 'Rubik', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#12141a', 'theme_color': '#12141a', 'lang': 'vi',
            'icons': [{'src': 'icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
                      {'src': 'icon-maskable.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]},
           open(f'{out}/manifest.webmanifest', 'w'), ensure_ascii=False)
-ver = hashlib.sha1(html.encode()).hexdigest()[:10]
+ver = hashlib.sha1(html.encode() + open('assets/icon.png', 'rb').read()).hexdigest()[:10]
 open(f'{out}/sw.js', 'w').write(f"""// cache toàn bộ app để chạy offline; đổi phiên bản khi có bản mới
 const C = 'rubik-{ver}';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
