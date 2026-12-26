@@ -9,5 +9,10 @@
   // Mất hết mã đồng bộ? Đổi SPACE sang tên khác rồi deploy: kho mới trống, bật lại từ đầu trong app.
   "vars": { "SPACE": "main" },
   "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "SyncStore" }] },
+  // Bản xem trước của mỗi pull request: kho dữ liệu riêng, không đụng kho thật
+  "previews": {
+    "vars": { "SPACE": "main" },
+    "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "SyncStore" }] }
+  },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SyncStore"] }]
 }
