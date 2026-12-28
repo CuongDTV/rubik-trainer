@@ -4,6 +4,7 @@ import { cubeOfCase } from '../store';
 import { caseSVG } from '../cube/render2d';
 import { caseState, caseThumb, openCase, STATUS_LABEL } from './caseView';
 import { algEl } from './algView';
+import { openF2LFinder } from './f2lFinder';
 import { groupTiles, groupsOf, groupLabel } from './groupFilter';
 
 let curStep = 'oll';
@@ -32,6 +33,7 @@ export function libraryView(): HTMLElement {
     const step = getStep(curStep);
     const gf = (groupFilter[curStep] ??= new Set());
     clear(tilesBox);
+    if (curStep === 'f2l') tilesBox.appendChild(h('button', { class: 'btn primary ff-open', onclick: () => openF2LFinder(render) }, '🔎 Tra theo vị trí 2 viên'));
     tilesBox.appendChild(groupTiles(curStep, (g) => gf.has(g), (g) => { if (gf.has(g)) gf.delete(g); else gf.add(g); render(); }));
     if (gf.size) tilesBox.appendChild(h('button', { class: 'btn small', onclick: () => { gf.clear(); render(); } }, 'Bỏ lọc'));
     let lastGroup = '';

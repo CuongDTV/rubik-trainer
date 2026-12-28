@@ -26,6 +26,9 @@ export function faceColor(f: Face): string {
   return (SCHEMES[data.settings.scheme] ?? SCHEMES['yellow-blue']).colors[f];
 }
 
+const COLOR_NAMES: Record<string, string> = { '#ffd500': 'vàng', '#e8112d': 'đỏ', '#1d5fe0': 'xanh dương', '#ffffff': 'trắng', '#ff8a00': 'cam', '#14a33a': 'xanh lá' };
+export const colorName = (f: Face): string => COLOR_NAMES[faceColor(f)] ?? f;
+
 const zeros = (p: Vec) => p.filter((v) => v === 0).length;
 
 // Màu sticker tại vị trí i theo kiểu hiển thị (mask)
