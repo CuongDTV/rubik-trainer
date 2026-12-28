@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CUBE3 } from './model';
-import { NxN, State, Move } from './nxn';
+import { NxN, State, Move, Face } from './nxn';
 import { stickerColor } from './render2d';
 import type { ViewKind } from '../data/types';
 
@@ -25,6 +25,8 @@ export class Cube3D {
   view: ViewKind = 'full';
   // ẩn (tô xám) các sticker có id thoả điều kiện, vd để tập theo dõi viên khi xoay
   hide: ((id: number) => boolean) | null = null;
+  // màu riêng theo mặt gốc (vd cầm hướng khác); null = màu theo cài đặt
+  colors: ((f: Face) => string) | null = null;
   private queue: { m: Move; resolve: () => void }[] = [];
   private anim: { pivot: THREE.Group; axis: number; target: number; t: number; dur: number; m: Move; done: () => void; objs: THREE.Object3D[] } | null = null;
   speed = 4; // nước / giây
@@ -102,7 +104,7 @@ export class Cube3D {
 
   private paint() {
     this.stickers.forEach((st, i) => {
-      (st.mesh.material as THREE.MeshStandardMaterial).color.set(this.hide && this.hide(this.state[i]) ? '#3a3f4d' : stickerColor(this.state, i, this.view, this.g));
+      (st.mesh.material as THREE.MeshStandardMaterial).color.set(this.hide && this.hide(this.state[i]) ? '#3a3f4d' : this.colors ? this.colors(this.g.colorOf(this.state[i])) : stickerColor(this.state, i, this.view, this.g));
     });
   }
 
@@ -115,6 +117,16 @@ export class Cube3D {
 
   repaint() {
     this.paint();
+  }
+
+  // vị trí sticker nằm dưới điểm chạm trên màn hình, null nếu không trúng sticker nào
+  stickerAt(clientX: number, clientY: number): number | null {
+    const r = this.renderer.domElement.getBoundingClientRect();
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, 1 - ((clientY - r.top) / r.height) * 2), this.camera);
+    const hit = ray.intersectObjects([...this.stickers.map((x) => x.mesh), ...this.cubies.map((x) => x.obj)], false)[0];
+    const i = hit ? this.stickers.findIndex((x) => x.mesh === hit.object) : -1;
+    return i < 0 ? null : i;
   }
 
   cancel() {

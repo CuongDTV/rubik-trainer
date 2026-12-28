@@ -18,13 +18,31 @@ const { chromium } = require('playwright');
     await show('chạm góc UFL + cạnh UR');
     await p.click('.chip:has-text("sau-trái")');
     await show('ô sau-trái');
-    await p.click('.ff-slot:has-text("trước-phải") button:has-text("Góc")');
-    await p.click('.ff-slot:has-text("trước-trái") button:has-text("Cạnh")');
+    await p.click('.ff-map rect[data-i="29"]'); // góc đáy trước-phải, trắng ở mặt đáy
+    await p.click('.ff-map rect[data-i="21"]'); // cạnh giữa trước-trái
     await show('kẹt 2 ô khác');
     await p.locator('.alg-row .btn.icon').first().click();
     await p.waitForSelector('button:has-text("Chạy lại")', { timeout: 60000 });
     await p.waitForTimeout(300);
     await p.screenshot({ path: `shots/finder-${name}-end.png` });
+    // đổi hướng cầm: xanh lá trước, rồi trắng trên
+    await p.click('[aria-label="Mặt trước xanh lá"]');
+    console.log(name, 'xanh lá trước:', await p.innerText('.slot-now'));
+    await p.click('[aria-label="Mặt trên trắng"]');
+    console.log(name, 'trắng trên:', await p.innerText('.slot-now'));
+    await p.screenshot({ path: `shots/hold-${name}.png` });
+    await p.click('[aria-label="Mặt trên vàng"]');
+    await p.click('[aria-label="Mặt trước xanh dương"]');
+    // chạm trên cube 3D: giữa hình là góc trên-trước-phải
+    const before = await p.innerText('.slot-now');
+    await p.locator('.cube3d').scrollIntoViewIfNeeded();
+    const bb = await p.locator('.cube3d canvas').boundingBox();
+    await p.mouse.click(bb.x + bb.width * 0.5, bb.y + bb.height * 0.36); // mặt trên: không phải tâm thì đổi vị trí
+    await p.mouse.click(bb.x + bb.width * 0.53, bb.y + bb.height * 0.36);
+    for (const [fx, fy] of [[0.42, 0.42], [0.58, 0.38], [0.5, 0.46], [0.56, 0.5]]) await p.mouse.click(bb.x + bb.width * fx, bb.y + bb.height * fy);
+    const after = await p.innerText('.slot-now');
+    if (before === after) errs.push(name + ' chạm 3D không ăn');
+    console.log(name, 'chạm 3D:', after);
     // cặp thứ hai
     await p.click('.ff-map rect[data-i="8"]'); await p.click('.ff-map rect[data-i="5"]');
     await p.click('.chip:has-text("trước-phải")');
