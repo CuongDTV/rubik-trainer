@@ -5,7 +5,7 @@ Dữ liệu (công thức đã sửa, tiến độ, lần giải) lưu trong tr�
 
 ## Tính năng
 - **Công thức**: F2L 41 ca, OLL 57, PLL 21 (bộ Wang Yiheng / Bằng SpeedCuber), cube 3D chạy công thức, sửa/thêm công thức (tự kiểm tra công thức có giải đúng ca không), chọn công thức chính, trạng thái học.
-- **Tra F2L theo vị trí** (nút trong tab F2L): chạm vào chỗ có mặt trắng của góc và mặt màu của cạnh, app trả về công thức cho cả 4 ô, kể cả khi viên kẹt trong ô khác. Kiểm tra: `npx vite-node scripts/t30.ts`.
+- **Tra F2L theo vị trí** (nút trong tab F2L): chạm vào chỗ có mặt trắng của góc và mặt màu của cạnh, app trả về công thức cho cả 4 ô, kể cả khi viên kẹt trong ô khác. Thêm cặp định làm tiếp thì app so các cách giải cặp đầu (xoay cube, dùng F, đường vòng) và báo trước cặp sau sẽ nằm ở đâu. Kiểm tra: `npx vite-node scripts/t30.ts`.
 - **Luyện công thức**: scramble ngẫu nhiên (bộ giải Kociemba) đưa cube về đúng ca, bấm giờ kiểu stackmat, tự chấm 1/2/3, ôn tập ngắt quãng (Leitner).
 - **Nhận diện**: PLL 2 mặt (và OLL), đo độ chính xác/thời gian, thống kê ca hay nhầm.
 - **Timer**: scramble trạng thái ngẫu nhiên, ao5/ao12/ao100.

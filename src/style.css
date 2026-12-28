@@ -372,3 +372,12 @@ details.more summary { cursor: pointer; padding: 4px 0; color: var(--muted, #9aa
 .ff-slot { background: var(--panel2); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
 .ff-slot .chip { flex: 1; padding: 6px 0; border-color: var(--muted); }
 .f2l-finder .cube3d { max-height: 300px; margin-top: 10px; }
+.f2l-finder .chip:disabled { opacity: 0.35; cursor: default; }
+.ff-add { width: 100%; }
+.ff-way { align-items: flex-start; }
+.ff-way .alg-text { display: flex; flex-direction: column; gap: 6px; }
+.ff-tags { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-family: system-ui; }
+.ff-after { display: flex; gap: 10px; align-items: center; font-family: system-ui; background: rgba(127, 127, 127, 0.1); border-radius: 8px; padding: 6px; }
+.ff-mini { flex: 0 0 84px; }
+.ff-mini svg { width: 100%; height: auto; }
+.ff-then { color: var(--accent); font-weight: 600; font-family: system-ui; }

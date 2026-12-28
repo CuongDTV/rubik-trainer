@@ -1,6 +1,6 @@
 // Tra F2L theo vị trí: cho biết sticker trắng của góc và 1 sticker của cạnh đang nằm ở đâu → công thức ghép cặp.
 // Vị trí = chỉ số facelet (0..53), nên một số cho biết cả chỗ lẫn hướng của viên.
-import { State, solved, applyAlg, parseAlg, algToString, simplify, FACELETS } from './cube/model';
+import { State, solved, applyAlg, parseAlg, algToString, simplify, FACELETS, ROTATIONS, centerFaces } from './cube/model';
 import { caseStateFromAlg, solvesWithAuf } from './cube/cases';
 import { getStep, algsOf, mainAlg } from './store';
 import { easyVariants } from './optimize';
@@ -79,59 +79,124 @@ export interface Lookup {
   extract?: string; // nước lấy viên ra khỏi ô khác (đã gồm trong công thức)
   freeSlots: string[]; // các ô khác đang giữ viên của cặp này, nên chưa giải
   algs: LookupAlg[]; // cái đầu là công thức chính
-  state: State;
+}
+const plain = (a: string) => algToString(parseAlg(a));
+
+// công thức của một ca, kèm AUF trước; mainAlg đứng đầu, bỏ công thức tự sửa không giải đúng ca
+function algsFor(b: Basic, ext: string): string[] {
+  const out: string[] = [];
+  for (const a of new Set([mainAlg(b.id), ...algsOf(b.id), getStep('f2l').cases.find((x) => x.id === b.id)!.algs[0]])) {
+    const own = a ? solvesWithAuf('f2l', base.get(b.id)!, a) : null;
+    if (own !== null) out.push(joinAlg(algToString(simplify(parseAlg(`${ext} ${b.pre} ${own}`))), a));
+  }
+  return out;
 }
 
-export function lookupF2L(slot: string, corner: number, edge: number): Lookup {
+// free: ô chưa giải, được phép làm xáo thêm. wide: trả về mọi cách viết và cả đường vòng (dùng khi tính cho cặp sau)
+export function lookupF2L(slot: string, corner: number, edge: number, opt: { free?: string[]; wide?: boolean } = {}): Lookup {
   const c = TO_FR[slot][corner], e = TO_FR[slot][edge];
   const freeSlots = [...new Set([slotAt(corner), slotAt(edge)])].filter((k): k is string => !!k && k !== slot);
-  if (c === CORNER_HOME && e === EDGE_HOME) return { solved: true, freeSlots, algs: [], state: solved() };
-
-  // công thức của một ca, kèm AUF trước; mainAlg đứng đầu, bỏ công thức tự sửa không giải đúng ca
-  const algsFor = (b: Basic, ext: string): string[] => {
-    const out: string[] = [];
-    for (const a of new Set([mainAlg(b.id), ...algsOf(b.id), getStep('f2l').cases.find((x) => x.id === b.id)!.algs[0]])) {
-      const own = a ? solvesWithAuf('f2l', base.get(b.id)!, a) : null;
-      if (own === null) continue;
-      out.push(joinAlg(algToString(simplify(parseAlg(`${ext} ${b.pre} ${own}`))), a));
-    }
-    return out;
-  };
+  if (c === CORNER_HOME && e === EDGE_HOME) return { solved: true, freeSlots, algs: [] };
 
   const T = basics();
+  const allowed = new Set(['FR', slotAt(c), slotAt(e), ...(opt.free ?? []).map((k) => slotAt(TO_FR[slot][trackedStickers(k).edge]))]);
+  const usable = extracts().filter((x) => allowed.has(x.slot));
   let hit = T.get(`${c},${e}`), extract: string | undefined;
-  if (!hit) {
-    const allowed = new Set(['FR', slotAt(c), slotAt(e)]);
-    const usable = extracts().filter((x) => allowed.has(x.slot));
-    let best = Infinity;
-    const consider = (alg: string, c2: number, e2: number) => {
-      const b = T.get(`${c2},${e2}`);
-      if (!b) return;
-      const cost = fingerCost(algsFor(b, alg)[0]);
-      if (cost < best) { best = cost; hit = b; extract = alg; }
-    };
-    for (const x of usable) consider(x.alg, x.map[c], x.map[e]);
-    if (!hit) for (const x of usable) for (const y of usable) consider(`${x.alg} ${y.alg}`, y.map[x.map[c]], y.map[x.map[e]]);
-  }
+  const detours: { alg: string; cost: number }[] = [];
+  const consider = (ext: string, c2: number, e2: number) => {
+    const b = T.get(`${c2},${e2}`);
+    if (!b) return;
+    const alg = algsFor(b, ext)[0], cost = fingerCost(alg);
+    detours.push({ alg, cost });
+    if (cost < best) { best = cost; hit = b; extract = ext; }
+  };
+  let best = hit ? -1 : Infinity;
+  if (!hit || opt.wide) for (const x of usable) consider(x.alg, x.map[c], x.map[e]);
+  if (!hit) for (const x of usable) for (const y of usable) consider(`${x.alg} ${y.alg}`, y.map[x.map[c]], y.map[x.map[e]]);
   if (!hit) throw new Error('F2L: không có công thức cho vị trí này');
 
   const rot = F2L_SLOTS[slot].rot;
   const full = algsFor(hit, extract ?? '');
   const algs: LookupAlg[] = [];
-  const plain = (a: string) => algToString(parseAlg(a));
   const add = (x: LookupAlg) => { if (!algs.some((y) => plain(y.alg) === plain(x.alg))) algs.push(x); };
   if (!rot) full.forEach((a, i) => add({ alg: a, cost: fingerCost(a), note: i ? 'công thức khác của ca này' : 'công thức chính' }));
   const vars = full.map((a) => easyVariants(a, rot));
   if (rot) add(vars[0][0]);
-  vars.flat().sort((a, b) => a.cost - b.cost).slice(0, 3).forEach(add);
-  return { solved: false, caseId: hit.id, caseName: hit.name, extract, freeSlots, algs, state: caseStateFromAlg(algs[0].alg) };
+  const rest = vars.flat().sort((a, b) => a.cost - b.cost);
+  (opt.wide ? rest : rest.slice(0, 3)).forEach(add);
+  if (opt.wide) {
+    const lim = Math.min(...algs.map((a) => a.cost)) + 4;
+    detours.sort((a, b) => a.cost - b.cost).filter((d) => d.cost <= lim).slice(0, 8)
+      .forEach((d) => easyVariants(d.alg, rot).slice(0, 2).forEach((v) => add({ ...v, note: 'đường vòng, đổi chỗ cặp sau' })));
+  }
+  return { solved: false, caseId: hit.id, caseName: hit.name, extract, freeSlots, algs };
 }
 
-// sticker không cần quan tâm: viên lạ của các ô chưa giải (tô xám khi vẽ)
-export function hiddenIds(slot: string, freeSlots: string[]): (id: number) => boolean {
-  return (id) => isSlotPiece(id) && slotAt(id) !== slot && freeSlots.includes(slotAt(id) ?? '');
-}
+// ===== dựng trạng thái để vẽ =====
+export interface Pair { slot: string; corner: number; edge: number }
 const zeros = (i: number) => FACELETS[i].pos.filter((v) => v === 0).length;
-const isSlotPiece = (i: number) => FACELETS[i].pos[0] !== 0 && FACELETS[i].pos[2] !== 0;
+const samePos = (i: number, j: number) => FACELETS[i].pos.every((v, k) => v === FACELETS[j].pos[k]);
+export const samePiece = samePos;
 export const cornerSpots = FACELETS.map((_, i) => i).filter((i) => zeros(i) === 0);
-export const edgeSpots = FACELETS.map((_, i) => i).filter((i) => zeros(i) === 1 && (FACELETS[i].pos[1] === 1 || isSlotPiece(i)));
+export const edgeSpots = FACELETS.map((_, i) => i).filter((i) => zeros(i) === 1 && (FACELETS[i].pos[1] === 1 || (FACELETS[i].pos[0] !== 0 && FACELETS[i].pos[2] !== 0)));
+const ROT_MAPS = ROTATIONS.map(moveMap);
+
+// đặt viên có sticker id vào vị trí to; viên đang ở đó đổi sang chỗ cũ
+function place(s: State, id: number, to: number): void {
+  const from = s.indexOf(id);
+  if (from === to) return;
+  const m = ROT_MAPS.find((r) => r[from] === to)!; // mỗi cặp sticker cùng loại ứng với đúng một phép xoay khối
+  const old = s.slice();
+  const src = FACELETS.map((_, i) => i).filter((i) => samePos(i, from));
+  if (!samePos(from, to)) for (const i of src) s[i] = old[m[i]];
+  for (const i of src) s[m[i]] = old[i];
+}
+export interface Scene { state: State; shown: Set<number> } // shown: sticker cần tô màu; còn lại xám
+export function sceneOf(pairs: Pair[]): Scene {
+  const s = solved();
+  // hai lượt: lượt sau sửa lại nếu viên đặt trước bị đẩy đi khi đổi chỗ
+  for (let k = 0; k < 2; k++) for (const p of pairs) { const t = trackedStickers(p.slot); place(s, t.corner, p.corner); place(s, t.edge, p.edge); }
+  const own = pairs.flatMap((p) => Object.values(trackedStickers(p.slot)));
+  const shown = new Set(s.filter((id, i) => own.some((o) => samePos(o, id)) || (id === i && FACELETS[i].pos[1] < 1) || zeros(id) === 2));
+  return { state: s, shown };
+}
+
+// ===== hai cặp: chọn cách giải cặp 1 sao cho cặp 2 dễ, và báo trước cặp 2 đi đâu =====
+export interface PairWay {
+  first: LookupAlg;
+  kind: 'none' | 'rot' | 'F' | 'both'; // có xoay cả khối / có bấm F, B
+  after: Pair; // cặp 2 sau khi làm xong cặp 1, theo hướng đang cầm lúc đó
+  next: Lookup;
+  nextAlg: LookupAlg | null; // null: cặp 2 đã tự xong
+  total: number; // điểm tay của cả hai cặp làm liền nhau
+}
+export interface PairPlan { look: Lookup; ways: PairWay[] }
+export const kindOf = (alg: string): PairWay['kind'] => {
+  const b = parseAlg(alg).map((m) => m.base).join(''), r = /[xyz]/.test(b), f = /[FBfb]/.test(b);
+  return r && f ? 'both' : r ? 'rot' : f ? 'F' : 'none';
+};
+const rotOf = (alg: string): number[] => {
+  const cs = centerFaces(applyAlg(solved(), alg));
+  return ROT_MAPS[ROTATIONS.findIndex((r) => centerFaces(applyAlg(solved(), r)) === cs)];
+};
+export function planPairs(a: Pair, b: Pair): PairPlan {
+  const t = trackedStickers(b.slot);
+  const look = lookupF2L(a.slot, a.corner, a.edge, { free: [b.slot], wide: true });
+  const memo = new Map<string, Lookup>();
+  const ways = look.algs.map((first): PairWay => {
+    const m = moveMap(first.alg);
+    const after: Pair = { slot: slotAt(rotOf(first.alg)[t.edge])!, corner: m[b.corner], edge: m[b.edge] };
+    const key = `${after.slot},${after.corner},${after.edge}`;
+    let next = memo.get(key);
+    if (!next) memo.set(key, (next = lookupF2L(after.slot, after.corner, after.edge)));
+    let nextAlg: LookupAlg | null = null, total = next.solved ? first.cost : Infinity;
+    for (const x of next.algs) {
+      const v = fingerCost(plain(`${first.alg} ${x.alg}`));
+      if (v < total) { total = v; nextAlg = x; }
+    }
+    return { first, kind: kindOf(first.alg), after, next, nextAlg, total };
+  }).sort((x, y) => x.total - y.total);
+  // giữ 3 cách tốt nhất, cộng cách tốt nhất của mỗi kiểu (không xoay / xoay cube / dùng F) để so sánh
+  const keep = ways.filter((w, i) => i < 3 || ways.findIndex((v) => v.kind === w.kind) === i);
+  return { look, ways: keep };
+}

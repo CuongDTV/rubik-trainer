@@ -25,6 +25,20 @@ const { chromium } = require('playwright');
     await p.waitForSelector('button:has-text("Chạy lại")', { timeout: 60000 });
     await p.waitForTimeout(300);
     await p.screenshot({ path: `shots/finder-${name}-end.png` });
+    // cặp thứ hai
+    await p.click('.ff-map rect[data-i="8"]'); await p.click('.ff-map rect[data-i="5"]');
+    await p.click('.chip:has-text("trước-phải")');
+    await p.click('.ff-add');
+    await p.click('.ff-map rect[data-i="8"]'); // chỗ cặp 1 đang chiếm: không đổi gì
+    await p.click('.ff-map rect[data-i="0"]'); await p.click('.ff-map rect[data-i="7"]');
+    console.log(name, 'hai cặp', (await p.$$eval('.ff-way', (els) => els.map((e) => e.innerText.replace(/\s+/g, ' ')))).join('\n   '));
+    await p.screenshot({ path: `shots/finder2-${name}.png` });
+    await p.locator('.ff-way').first().scrollIntoViewIfNeeded();
+    await p.screenshot({ path: `shots/finder2-${name}-b.png` });
+    await p.locator('.ff-way .btn.icon').first().click();
+    await p.waitForSelector('button:has-text("Chạy lại")', { timeout: 60000 });
+    await p.waitForTimeout(300);
+    await p.screenshot({ path: `shots/finder2-${name}-end.png` });
     await p.click('button:has-text("Mở ca này")');
     await p.waitForTimeout(400);
     console.log(name, 'mở ca:', await p.innerText('.case-view h2'));
