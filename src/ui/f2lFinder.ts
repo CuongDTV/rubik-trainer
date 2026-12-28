@@ -169,7 +169,7 @@ export function openF2LFinder(onChange?: () => void) {
     cur = i;
     rewind();
     renderResult();
-    if (play) { box3d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); togglePlay(); }
+    if (play) togglePlay();
   }
 
   function renderPickers() {
@@ -256,7 +256,9 @@ export function openF2LFinder(onChange?: () => void) {
     h('div', { class: 'muted small' }, 'Chọn màu theo cách bạn đang cầm cube. Cross ở đáy đã xong.'), holdBar,
     h('div', { class: 'case-body' },
       h('div', { class: 'col' }, pairBar, slotBar, guide, h('div', { class: 'muted small ff-side' }, 'phía sau'), map, h('div', { class: 'muted small ff-side' }, 'phía trước'), now),
-      h('div', { class: 'player' }, result, box3d, line, h('div', { class: 'row' }, playBtn, h('button', { class: 'btn', title: 'Đặt lại góc nhìn', onclick: () => cube?.resetCamera() }, '⟲')))));
+      h('div', { class: 'ff-right' },
+        h('div', { class: 'ff-3d' }, box3d, h('div', { class: 'ff-ctl' }, line, h('div', { class: 'row' }, playBtn, h('button', { class: 'btn', title: 'Đặt lại góc nhìn', onclick: () => cube?.resetCamera() }, '⟲')))),
+        result)));
   update();
   openModal(root, () => { stop(); cube?.dispose(); });
   requestAnimationFrame(() => {

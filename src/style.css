@@ -372,7 +372,20 @@ details.more summary { cursor: pointer; padding: 4px 0; color: var(--muted, #9aa
 .ff-hold-lbl { min-width: 66px; }
 .ff-color { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #0006; padding: 0; cursor: pointer; }
 .ff-color.active { outline: 3px solid var(--accent); outline-offset: 2px; }
-.f2l-finder .cube3d { max-height: 300px; margin-top: 10px; }
+/* cube 3D cố định ở trên, lời giải cuộn bên dưới */
+.ff-3d { position: sticky; top: -24px; z-index: 5; background: #161922; border-bottom: 1px solid var(--border); padding: 8px 0; margin-bottom: 10px; }
+/* nền đặc: --panel trong suốt khi bật nền vũ trụ, chữ bên dưới sẽ lộ qua */
+:root[data-theme='light'] .ff-3d { background: #fff; }
+.ff-3d .cube3d { height: min(300px, 38vh); aspect-ratio: auto; }
+.ff-3d .row { margin-top: 8px; }
+@media (max-width: 760px) {
+  .f2l-finder .case-body { display: flex; flex-direction: column; align-items: stretch; }
+  .ff-right { display: contents; }
+  .ff-3d { order: -1; top: 0; display: flex; gap: 10px; align-items: center; margin: 0 -18px; padding: 6px 18px; }
+  .ff-3d .cube3d { width: 170px; height: 170px; flex: none; }
+  .ff-ctl { flex: 1; min-width: 0; }
+  .ff-ctl .alg-line { font-size: 0.95rem; margin-top: 0; max-height: 110px; overflow-y: auto; }
+}
 .f2l-finder .chip:disabled { opacity: 0.35; cursor: default; }
 .ff-add { width: 100%; }
 .ff-way { align-items: flex-start; }
