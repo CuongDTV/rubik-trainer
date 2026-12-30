@@ -3,7 +3,7 @@ import { h, clear, openModal, toast, ask } from './dom';
 import { Cube3D } from '../cube/render3d';
 import { caseStateFromAlg, solvesWithAuf } from '../cube/cases';
 import { applyAlg, parseAlg, Move, State, invertMoves, moveToString } from '../cube/model';
-import { caseSVG } from '../cube/render2d';
+import { caseSVG, colorName } from '../cube/render2d';
 import {
   getCase, cubeOfCase, algsOf, setAlgs, resetAlgs, mainAlgIndex, data, save, isCustomized, progress, setStatus, Status, avg,
 } from '../store';
@@ -27,6 +27,7 @@ export function checkAlg(id: string, s: State, alg: string): string | null {
 }
 import { algEl, algPlayerEls, ftLegend, fingerLine } from './algView';
 import { fingerCost } from '../fingers';
+import { setupFor } from '../setup';
 
 const stateCache = new Map<string, State>();
 export function caseState(id: string): State {
@@ -48,6 +49,7 @@ export function openCase(id: string, onChange?: () => void) {
   const g = cubeOfCase(id);
   const tc = twOf(id);
   const minx = !!tc;
+  const setup = setupFor(id);
   const root = h('div', { class: 'case-view' });
   let cube: Cube3D | null = null;
   let tw: Twisty3D | null = null;
@@ -259,7 +261,10 @@ export function openCase(id: string, onChange?: () => void) {
           h('button', { class: 'btn', title: 'Tiến 1 nước', onclick: () => { playing = false; if (!cube?.busy && !tw?.busy) stepFwd(); } }, '▶|'),
           h('button', { class: 'btn', title: 'Đặt lại góc nhìn', onclick: () => { cube?.resetCamera(); tw?.resetCamera(); } }, '⟲'),
           h('label', { class: 'field small' }, 'Tốc độ ', speed))),
-      h('div', { class: 'algs' }, h('h3', {}, 'Công thức'), h('div', { class: 'muted small' }, 'Chọn ◉ để đặt làm công thức chính (dùng khi luyện). Bấm vào công thức để xem trên cube.'), ftLegend(), algList,
+      h('div', { class: 'algs' },
+        setup ? h('div', { class: 'setup-box' }, h('h3', {}, 'Setup'), algEl(setup),
+          h('div', { class: 'muted small' }, `Cầm khối đã giải, ${colorName('U')} trên, ${colorName('F')} trước, làm chuỗi này sẽ ra đúng ca.`)) : null,
+        h('h3', {}, 'Công thức'), h('div', { class: 'muted small' }, 'Chọn ◉ để đặt làm công thức chính (dùng khi luyện). Bấm vào công thức để xem trên cube.'), ftLegend(), algList,
         h('div', { class: 'muted small' }, 'Ghi fingertrick khi sửa: thêm {p} pinch, {u} push, {m} middle, {t} thumb ngay sau nước đi, ví dụ U{p}; dùng ↓ / ↑ cho regrip.'))),
   );
 
