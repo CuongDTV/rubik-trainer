@@ -93,7 +93,7 @@ export async function makeDrill(caseId: string): Promise<Drill> {
   base = applyAlg(base, pre);
   setup += ' ' + pre;
   let slot: string | undefined;
-  if (step.view === 'f2l') {
+  if (step.id === 'f2l') {
     const slots = data.settings.f2lSlots?.filter((x) => x in F2L_SLOTS);
     slot = rnd(slots?.length ? slots : ['FR']);
   }
@@ -119,7 +119,7 @@ export async function makeDrill(caseId: string): Promise<Drill> {
 export function preAuf(caseId: string, s: State, alg: string): string | null {
   const tc = twCfg(getCase(caseId).method.puzzle);
   if (tc) return twSolvesWithAuf(tc, getCase(caseId).step.view, s, alg);
-  return solvesWithAuf(getCase(caseId).step.view, s, alg, cubeOfCase(caseId));
+  return solvesWithAuf(getCase(caseId).step.view, s, alg, cubeOfCase(caseId), getCase(caseId).c.free);
 }
 
 export { invertMoves };

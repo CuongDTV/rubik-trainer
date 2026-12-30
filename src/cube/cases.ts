@@ -71,6 +71,11 @@ export function f2lExceptFR(s: State): boolean {
   }
   return true;
 }
+// cross + các ô đã xong, trừ ô còn trống
+export function f2lDoneBut(s: State, ...free: (string | undefined)[]): boolean {
+  const slot = (p: number[]) => (p[0] && p[2] ? (p[2] < 0 ? 'B' : 'F') + (p[0] < 0 ? 'L' : 'R') : '');
+  return FACELETS.every((f, i) => f.pos[1] > 0 || free.includes(slot(f.pos)) || correct(s, i));
+}
 export function ollDone(s: State): boolean {
   if (!f2lDone(s)) return false;
   for (let i = 0; i < 9; i++) if (colorOf(s[i]) !== 'U') return false;
@@ -128,7 +133,7 @@ export function goalReached(view: ViewKind, s: State): boolean {
 const AUF = ['', 'U', 'U2', "U'"];
 
 // alg có giải được trạng thái s (cho phép AUF trước/sau) không? trả về AUF trước nếu có
-export function solvesWithAuf(view: ViewKind, s: State, alg: string, g?: NxN): string | null {
+export function solvesWithAuf(view: ViewKind, s: State, alg: string, g?: NxN, free?: string): string | null {
   if (g && g.n !== 3) {
     for (const pre of [...AUF, 'y', 'y2', "y'", "U y'", "U' y"]) {
       const t = g.applyAlg(g.applyAlg(s, pre), alg);
@@ -139,7 +144,8 @@ export function solvesWithAuf(view: ViewKind, s: State, alg: string, g?: NxN): s
   for (const pre of AUF) {
     let t = applyAlg(applyAlg(s, pre), alg);
     for (const post of AUF) {
-      if (goalReached(view, applyAlg(t, post))) return pre;
+      const e = applyAlg(t, post);
+      if (free ? f2lDoneBut(normalize(e), free) : goalReached(view, e)) return pre;
     }
   }
   return null;
