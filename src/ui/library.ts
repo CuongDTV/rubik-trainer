@@ -5,6 +5,7 @@ import { caseSVG } from '../cube/render2d';
 import { caseState, caseThumb, openCase, STATUS_LABEL } from './caseView';
 import { algEl } from './algView';
 import { openF2LFinder } from './f2lFinder';
+import { setupFor } from '../setup';
 import { groupTiles, groupsOf, groupLabel } from './groupFilter';
 
 let curStep = 'oll';
@@ -49,10 +50,12 @@ export function libraryView(): HTMLElement {
         grid.appendChild(h('div', { class: 'group-title' }, groupLabel(c.group)));
         lastGroup = c.group;
       }
+      const setup = setupFor(c.id);
       grid.appendChild(h('div', { class: 'card status-' + p.status, onclick: () => openCase(c.id, render) },
         h('div', { class: 'thumb', html: caseThumb(c.id, step.view, 96) }),
         h('div', { class: 'card-name' }, c.name, h('span', { class: 'dot', title: STATUS_LABEL[p.status] })),
-        h('div', { class: 'card-alg' }, algEl(mainAlg(c.id)))));
+        h('div', { class: 'card-alg' }, algEl(mainAlg(c.id))),
+        setup ? h('div', { class: 'card-setup muted small' }, 'Setup: ', algEl(setup)) : null));
     }
   }
   render();

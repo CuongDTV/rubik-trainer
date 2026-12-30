@@ -48,6 +48,9 @@ export function stickerColor(s: State, i: number, view: ViewKind, g: NxN = CUBE3
     case 'f2l':
       if (home[1] === h && !isCenter) return GRAY;
       return faceColor(c);
+    case 'f2l-FL': case 'f2l-BR': case 'f2l-BL': // như f2l, bỏ màu 2 viên của ô còn trống
+      if (home[1] < h && home[0] === (view[5] === 'L' ? -h : h) && home[2] === (view[4] === 'B' ? -h : h)) return GRAY;
+      return stickerColor(s, i, 'f2l', g);
     case 'cmll':
       // cạnh lớp U và cạnh lớp giữa M => xám (chỉ góc + 2 block)
       if (!isCenter && zeros(home) === 1 && (home[1] === h || home[0] === 0)) return GRAY;
@@ -142,7 +145,7 @@ export function isoViewSVG(s: State, view: ViewKind, size = 140, opts: { hideU?:
 }
 
 export function caseSVG(s: State, view: ViewKind, size = 110, g: NxN = CUBE3): string {
-  return ['f2l', 'fb', 'sb', 'lse', 'eo', 'full', 'centers'].includes(view) ? isoViewSVG(s, view, size, {}, g) : topViewSVG(s, view, size, g);
+  return view.startsWith('f2l-') || ['f2l', 'fb', 'sb', 'lse', 'eo', 'full', 'centers'].includes(view) ? isoViewSVG(s, view, size, {}, g) : topViewSVG(s, view, size, g);
 }
 
 // Mặt bằng 6 mặt (chữ thập): colors = 'wca' (trắng trên) hoặc 'scheme' (màu cài đặt)

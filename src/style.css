@@ -91,6 +91,11 @@ textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; resize: 
 .alg-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .alg-row { display: flex; gap: 6px; align-items: center; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
 .alg-row.main { border-color: var(--accent); }
+.setup-box { margin-bottom: 12px; }
+.thumb-2 { display: flex; gap: 6px; justify-content: center; }
+.thumb-2 > span { display: flex; flex-direction: column; align-items: center; }
+.thumb-2 small { color: var(--muted); font-size: 0.7rem; }
+.card-setup { margin-top: 4px; text-align: center; }
 .alg-text { flex: 1; font-family: ui-monospace, Consolas, monospace; cursor: pointer; }
 .alg-edit { display: flex; flex-direction: column; gap: 6px; }
 .warn { color: var(--warn); font-family: system-ui; font-size: 0.8rem; }

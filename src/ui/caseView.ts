@@ -3,7 +3,7 @@ import { h, clear, openModal, toast, ask } from './dom';
 import { Cube3D } from '../cube/render3d';
 import { caseStateFromAlg, solvesWithAuf } from '../cube/cases';
 import { applyAlg, parseAlg, Move, State, invertMoves, moveToString } from '../cube/model';
-import { caseSVG } from '../cube/render2d';
+import { caseSVG, colorName } from '../cube/render2d';
 import {
   getCase, cubeOfCase, algsOf, setAlgs, resetAlgs, mainAlgIndex, data, save, isCustomized, progress, setStatus, Status, avg,
 } from '../store';
@@ -18,15 +18,23 @@ const twOf = (id: string) => twCfg(getCase(id).method.puzzle);
 // Hình ca (thumbnail) cho mọi loại puzzle
 export function caseThumb(id: string, view: ViewKind, size: number): string {
   const tc = twOf(id);
-  return tc ? tc.svg(caseState(id), view, size) : caseSVG(caseState(id), view, size, cubeOfCase(id));
+  if (tc) return tc.svg(caseState(id), view, size);
+  const g = cubeOfCase(id), s = caseState(id), one = (t: State, k: number) => caseSVG(t, drawView(id, view), k, g);
+  if (!getCase(id).c.free || size < 90) return one(s, size);
+  // viên có thể nằm ở phía sau: thêm hình nhìn từ sau
+  const k = Math.round(size * 0.72);
+  return `<span class="thumb-2"><span>${one(s, k)}<small>trước</small></span><span>${one(applyAlg(s, 'y2'), k)}<small>sau</small></span></span>`;
 }
+const drawView = (id: string, view: ViewKind): ViewKind => { const f = getCase(id).c.free; return f ? `f2l-${f}` : view; };
 // AUF trước khi làm công thức, null nếu không giải được
 export function checkAlg(id: string, s: State, alg: string): string | null {
   const tc = twOf(id);
-  return tc ? twSolvesWithAuf(tc, getCase(id).step.view, s, alg) : solvesWithAuf(getCase(id).step.view, s, alg, cubeOfCase(id));
+  return tc ? twSolvesWithAuf(tc, getCase(id).step.view, s, alg) : solvesWithAuf(getCase(id).step.view, s, alg, cubeOfCase(id), getCase(id).c.free);
 }
 import { algEl, algPlayerEls, ftLegend, fingerLine } from './algView';
 import { fingerCost } from '../fingers';
+import { setupFor } from '../setup';
+import { F2L_SLOTS } from '../training';
 
 const stateCache = new Map<string, State>();
 export function caseState(id: string): State {
@@ -48,6 +56,7 @@ export function openCase(id: string, onChange?: () => void) {
   const g = cubeOfCase(id);
   const tc = twOf(id);
   const minx = !!tc;
+  const setup = setupFor(id);
   const root = h('div', { class: 'case-view' });
   let cube: Cube3D | null = null;
   let tw: Twisty3D | null = null;
@@ -89,7 +98,7 @@ export function openCase(id: string, onChange?: () => void) {
       startState = pre ? tc!.t().applyAlg(base, pre) : base;
       tw?.setState(startState);
     }
-    cube?.setState(startState, view === 'pll' ? 'full' : view);
+    cube?.setState(startState, view === 'pll' ? 'full' : drawView(id, view));
     renderAlgLine();
   }
 
@@ -241,7 +250,8 @@ export function openCase(id: string, onChange?: () => void) {
   root.append(
     h('div', { class: 'case-head' },
       h('div', { class: 'thumb', html: caseThumb(id, view, 64) }),
-      h('div', {}, h('h2', {}, c.name), h('div', { class: 'muted' }, `${step.name} · ${c.group}`), stats, ...(tipFor(id, c.group, c.name) && !getCase(id).method.puzzle ? [h('div', { class: 'tip tip-vis' },
+      h('div', {}, h('h2', {}, c.name), h('div', { class: 'muted' }, `${step.name} · ${c.group}`),
+        c.free ? h('div', { class: 'small' }, `Ghép vào ô ${F2L_SLOTS[c.slot!].name}. Chỉ dùng khi ô ${F2L_SLOTS[c.free].name} còn trống.`) : null, stats, ...(tipFor(id, c.group, c.name) && !getCase(id).method.puzzle ? [h('div', { class: 'tip tip-vis' },
         (view === 'pll' || view === 'oll') ? h('div', { html: visualSVG(view, base, 'top', 84) }) : null,
         h('div', {}, '💡 ', tipFor(id, c.group, c.name)!, (view === 'pll' || view === 'oll') ? legendEl(view) : null))] : [])),
       h('div', { class: 'grow' }),
@@ -259,7 +269,10 @@ export function openCase(id: string, onChange?: () => void) {
           h('button', { class: 'btn', title: 'Tiến 1 nước', onclick: () => { playing = false; if (!cube?.busy && !tw?.busy) stepFwd(); } }, '▶|'),
           h('button', { class: 'btn', title: 'Đặt lại góc nhìn', onclick: () => { cube?.resetCamera(); tw?.resetCamera(); } }, '⟲'),
           h('label', { class: 'field small' }, 'Tốc độ ', speed))),
-      h('div', { class: 'algs' }, h('h3', {}, 'Công thức'), h('div', { class: 'muted small' }, 'Chọn ◉ để đặt làm công thức chính (dùng khi luyện). Bấm vào công thức để xem trên cube.'), ftLegend(), algList,
+      h('div', { class: 'algs' },
+        setup ? h('div', { class: 'setup-box' }, h('h3', {}, 'Setup'), algEl(setup),
+          h('div', { class: 'muted small' }, `Cầm khối đã giải, ${colorName('U')} trên, ${colorName('F')} trước, làm chuỗi này sẽ ra đúng ca.`)) : null,
+        h('h3', {}, 'Công thức'), h('div', { class: 'muted small' }, 'Chọn ◉ để đặt làm công thức chính (dùng khi luyện). Bấm vào công thức để xem trên cube.'), ftLegend(), algList,
         h('div', { class: 'muted small' }, 'Ghi fingertrick khi sửa: thêm {p} pinch, {u} push, {m} middle, {t} thumb ngay sau nước đi, ví dụ U{p}; dùng ↓ / ↑ cho regrip.'))),
   );
 
@@ -279,7 +292,7 @@ export function openCase(id: string, onChange?: () => void) {
       cube = new Cube3D(cubeBox, g);
       cube.speed = data.settings.animSpeed;
     } catch {
-      cubeBox.innerHTML = caseSVG(base, view, 220, g);
+      cubeBox.innerHTML = caseSVG(base, drawView(id, view), 220, g);
     }
     load(curAlg);
   });

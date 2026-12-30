@@ -1,6 +1,6 @@
 // Bộ công thức CFOP mặc định.
 // OLL & PLL: theo Wang Yiheng (bản tổng hợp của Bằng SpeedCuber).
-// F2L: "41 Basic F2L Algs & FT" (Bằng SpeedCuber).
+// F2L: "41 Basic F2L Algs & FT" (Bằng SpeedCuber); công thức thứ hai ở 7 ca và bước F2L nâng cao chọn từ CubeSkills, Cuboss, J Perm (scripts/verify.ts kiểm tra).
 // Fingertrick: {p} pinch, {u} push, {m} middle, {t} thumb; ↓ regrip xuống, ↑ regrip lên. Tất cả đã được kiểm tra bằng mô phỏng (scripts/verify.ts).
 import type { MethodDef } from './types';
 
@@ -94,24 +94,24 @@ const F2L: string[][] = [
   ["y' (R' U' R)"],
   ["(R U{p} R')"],
   ["U' (R U{u} R') (U2 R U' R')"],
-  ["(y' U)(R' U' R)(U R' U2' R)"],
+  ["(y' U)(R' U' R)(U R' U2' R)", "U' (r U' R' U)(R U r')"],
   ["U' (R U2' R')(U2 R U' R')"],
   ["(y' U)(R' U2' R)(U R' U2' R)"],
   ["U' (R U' R')(y' U)(R' U' R)"],
   ["U2 (R U' R')(U'{m} R U{p} R')"],
   ["U' (R U2' R')(y' U)(R' U' R)"],
-  ["(R U' R')(U R U' R')(U2 R U' R')"],
+  ["(R U' R')(U R U' R')(U2 R U' R')", "R' U2 R2' U R2 U R"],
   ["(y' U)(R' U{u} R U')(R' U'{m} R)"],
   ["U' (R U' R') U (R U{p} R')"],
-  ["(R U{p} R' U2')(R U' R')(U R U' R')"],
+  ["(R U{p} R' U2')(R U' R')(U R U' R')", "M (U r U' r') U' M'"],
   ["(R U' R')(U2 y')(R' U' R)"],
   ["(R U2' R' U')(R U{p} R')"],
   ["y' (R' U2' R)(U R' U' R)"],
   ["U (R U2' R')(U R U' R')"],
   ["U' (R U' R')(R' F R F'{p})(R U'{m} R')"],
   ["U2' (R U{p} R')(U{m} R U' R')"],
-  ["(y' U2)(R' U' R)(U' R' U{u} R)"],
-  ["(U R U' R')(U' R U' R')(U R U'{m} R')"],
+  ["(y' U2)(R' U' R)(U' R' U{u} R)", "(F' L' U2 L F)"],
+  ["(U R U' R')(U' R U' R')(U R U'{m} R')", "U (F R' F' R)(U R U R')"],
   ["F{t} (U R U' R') F'{t} (R U' R')"],
   ["U' (R' F R F'{p})(R U{p} R')"],
   ["U (R U' R')(F{p} R' F'{p} R)"],
@@ -128,9 +128,33 @@ const F2L: string[][] = [
   ["(R U' R')(U y')(R' U2' R)(U R' U2' R)"],
   ["(R U' R' U')(R U{u} R')(U2 R U' R')"],
   ["(R U' R' U)(R U2' R')(U R U' R')"],
-  ["(R U' R')(U y')(R' U' R U')(R' U'{m} R)"],
-  ["(R U' R')(U2 y')(R' U' R U')(R' U{u} R)"],
+  ["(R U' R')(U y')(R' U' R U')(R' U'{m} R)", "(r U' r' U2)(r U r')(R U R')"],
+  ["(R U' R')(U2 y')(R' U' R U')(R' U{u} R)", "(R U' R')(r U' r' U2)(r U r')"],
 ];
+
+// F2L nâng cao (chọn lọc 2026-12-30): cần thêm một ô còn trống. [ô cần ghép, ô còn trống, công thức]
+type Adv = [string, 'FL' | 'BR' | 'BL', string];
+const KEYHOLE: Adv[] = [
+  ['FR', 'FL', "D (R U' R') D'"],
+  ['FR', 'FL', "D (R U2 R') D'"],
+  ['FR', 'BR', "D' (R U R') D"],
+  ['FR', 'BR', "D' (F' U F) D"],
+  ['FR', 'FL', "D' (L' U L) D"],
+  ['FR', 'FL', "D' (L' U' L) D"],
+];
+const STUCK: Adv[] = [
+  ['FR', 'FL', "U L' (R U' R') L"],
+  ['FR', 'BL', "U' F' (L U2 L') F"],
+  ['FL', 'BL', "U2 L U L2 U2 L"],
+  ['FR', 'BR', "R2 U' R2 U R2"],
+  ['FR', 'FL', "R U (L' U' L) R'"],
+  ['FR', 'FL', "R U (L' U2 L) R'"],
+  ['FR', 'FL', "R (F U' F') R'"],
+  ['FR', 'FL', "L' (R U L U' R')"],
+  ['FR', 'BL', "R U (L U' L') U' R'"],
+];
+const advCases = (list: Adv[], id: string, name: string, group: string) =>
+  list.map(([slot, free, alg], i) => ({ id: `${id}-${i + 1}`, name: `${name} ${i + 1}`, group, slot, free, algs: [alg] }));
 
 // Nhóm F2L theo vị trí góc/cạnh
 function f2lGroup(i: number): string {
@@ -155,6 +179,12 @@ export const CFOP: MethodDef = {
         group: f2lGroup(i),
         algs,
       })),
+    },
+    {
+      id: 'f2la',
+      name: 'F2L nâng cao',
+      view: 'f2l',
+      cases: [...advCases(KEYHOLE, 'f2lk', 'Keyhole', 'Keyhole'), ...advCases(STUCK, 'f2ls', 'Viên kẹt', 'Viên kẹt ở ô khác')],
     },
     {
       id: 'oll',
